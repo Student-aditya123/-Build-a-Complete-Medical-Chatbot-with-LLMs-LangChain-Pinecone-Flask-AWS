@@ -3,6 +3,234 @@
 <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
 <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediBot AI - Medical Assistant</title>
+    
+    <!-- Bootstrap 4.6 & FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- jQuery -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css')}}"/>
+</head>
+<body>
+    <div class="container-fluid h-100 d-flex align-items-center justify-content-center py-4">
+        <div class="chat-wrapper col-12 col-md-10 col-lg-7 col-xl-6 p-0">
+            <div class="card main-card">
+                
+                <!-- Card Header -->
+                <div class="card-header msg_head d-flex align-items-center justify-content-between px-4 py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="img_cont position-relative mr-3">
+                            <img src="https://cdn-icons-png.flaticon.com/512/387/387569.png" class="rounded-circle user_img" alt="Bot Avatar">
+                            <span class="online_icon"></span>
+                        </div>
+                        <div class="user_info">
+                            <span class="bot-name">MediBot AI</span>
+                            <p class="mb-0 status-text"><span class="status-dot"></span>Online — ready to help</p>
+                        </div>
+                    </div>
+                    
+                    <div class="header-actions d-flex align-items-center">
+                        <span class="badge badge-ai mr-3"><i class="fa-solid fa-sparkles mr-1"></i> AI POWERED</span>
+                        <button class="icon-btn mr-2" title="Settings"><i class="fa-solid fa-gear"></i></button>
+                        <button class="icon-btn" title="Profile"><i class="fa-solid fa-user"></i></button>
+                    </div>
+                </div>
+
+                <!-- Card Body (Chat Container) -->
+                <div id="messageFormeight" class="card-body msg_card_body px-4 py-3">
+                    <!-- Welcome Box -->
+                    <div class="welcome-box text-center my-3">
+                        <p class="welcome-title mb-1">Your intelligent medical assistant.</p>
+                        <p class="welcome-sub text-muted">Ask about symptoms, medications, or wellness advice.</p>
+                    </div>
+
+                    <!-- Initial Bot Greeting Bubble -->
+                    <div class="d-flex justify-content-start mb-4">
+                        <div class="img_cont_msg mr-2">
+                            <img src="https://cdn-icons-png.flaticon.com/512/387/387569.png" class="rounded-circle user_img_msg">
+                        </div>
+                        <div class="msg_cotainer">
+                            👋 Hello! I'm <strong>MediBot</strong>, your AI-powered health assistant.<br><br>
+                            I can help with <strong>symptoms</strong>, <strong>medications</strong>, <strong>wellness advice</strong>, and more. What's on your mind today?
+                            <span class="msg_time">Just now</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Interactive Chips -->
+                <div class="quick-chips-container px-4 py-2 d-flex flex-wrap align-items-center">
+                    <button type="button" class="chip-btn" onclick="sendQuickMsg('Cold symptoms')">
+                        <i class="fa-solid fa-snowflake text-info"></i> Cold symptoms
+                    </button>
+                    <button type="button" class="chip-btn" onclick="sendQuickMsg('Medication info')">
+                        <i class="fa-solid fa-capsules text-danger"></i> Medication info
+                    </button>
+                    <button type="button" class="chip-btn" onclick="sendQuickMsg('Wellness tips')">
+                        <i class="fa-solid fa-leaf text-success"></i> Wellness tips
+                    </button>
+                    <button type="button" class="chip-btn" onclick="sendQuickMsg('Find specialist')">
+                        <i class="fa-solid fa-stethoscope text-primary"></i> Find specialist
+                    </button>
+                </div>
+
+                <!-- Card Footer (Input Field) -->
+                <div class="card-footer px-4 py-3">
+                    <form id="messageArea" class="input-group">
+                        <div class="input-container d-flex align-items-center w-100 position-relative">
+                            <input type="text" id="text" name="msg" maxlength="500" placeholder="Ask me anything about your health..." autocomplete="off" class="form-control type_msg" required/>
+                            <div class="input-shortcut-hints d-none d-sm-block mr-2">
+                                <span class="key-badge">Enter</span> <small class="text-muted mr-2">send</small>
+                                <span class="char-count text-muted" id="charCounter">0/500</span>
+                            </div>
+                            <button type="submit" id="send" class="send_btn ml-2" title="Send Message">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <div class="disclaimer-text text-center mt-2">
+                        <small>Powered by <strong>MediBot AI</strong> · Not a substitute for professional medical advice</small>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Script -->
+    <script>
+        function getTimeString() {
+            const date = new Date();
+            let hour = date.getHours();
+            let minute = date.getMinutes();
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            hour = hour % 12;
+            hour = hour ? hour : 12;
+            minute = minute < 10 ? '0' + minute : minute;
+            return hour + ':' + minute + ' ' + ampm;
+        }
+
+        function scrollToBottom() {
+            var chatBody = document.getElementById("messageFormeight");
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function sendQuickMsg(text) {
+            $("#text").val(text);
+            $("#messageArea").submit();
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        $(document).ready(function() {
+            // Live character counter
+            $("#text").on("input", function() {
+                var len = $(this).val().length;
+                $("#charCounter").text(len + "/500");
+            });
+
+            $("#messageArea").on("submit", function(event) {
+                event.preventDefault();
+                
+                var rawText = $("#text").val().trim();
+                if (rawText === "") return false;
+
+                const str_time = getTimeString();
+
+                // 1. Add User Message
+                var userHtml = `
+                    <div class="d-flex justify-content-end mb-4">
+                        <div class="msg_cotainer_send">
+                            ${escapeHtml(rawText)}
+                            <span class="msg_time_send">${str_time}</span>
+                        </div>
+                        <div class="img_cont_msg ml-2">
+                            <img src="https://i.ibb.co/d5b84Xw/Untitled-design.png" class="rounded-circle user_img_msg">
+                        </div>
+                    </div>`;
+                
+                $("#text").val("");
+                $("#charCounter").text("0/500");
+                $("#messageFormeight").append(userHtml);
+                scrollToBottom();
+
+                // 2. Add Animated Typing Indicator
+                var typingHtml = `
+                    <div id="typingIndicator" class="d-flex justify-content-start mb-4">
+                        <div class="img_cont_msg mr-2">
+                            <img src="https://cdn-icons-png.flaticon.com/512/387/387569.png" class="rounded-circle user_img_msg">
+                        </div>
+                        <div class="msg_cotainer typing-container">
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                        </div>
+                    </div>`;
+                $("#messageFormeight").append(typingHtml);
+                scrollToBottom();
+
+                // 3. Flask Backend Call
+                $.ajax({
+                    data: { msg: rawText },
+                    type: "POST",
+                    url: "/get",
+                }).done(function(data) {
+                    $("#typingIndicator").remove();
+
+                    // 4. Append Bot Response
+                    var botHtml = `
+                        <div class="d-flex justify-content-start mb-4">
+                            <div class="img_cont_msg mr-2">
+                                <img src="https://cdn-icons-png.flaticon.com/512/387/387569.png" class="rounded-circle user_img_msg">
+                            </div>
+                            <div class="msg_cotainer">
+                                ${data}
+                                <span class="msg_time">${str_time}</span>
+                            </div>
+                        </div>`;
+                    
+                    $("#messageFormeight").append($.parseHTML(botHtml));
+                    scrollToBottom();
+                }).fail(function() {
+                    $("#typingIndicator").remove();
+                    var errorHtml = `
+                        <div class="d-flex justify-content-start mb-4">
+                            <div class="img_cont_msg mr-2">
+                                <img src="https://cdn-icons-png.flaticon.com/512/387/387569.png" class="rounded-circle user_img_msg">
+                            </div>
+                            <div class="msg_cotainer text-warning">
+                                ⚠️ Unable to connect to backend server. Please try again.
+                                <span class="msg_time">${str_time}</span>
+                            </div>
+                        </div>`;
+                    $("#messageFormeight").append(errorHtml);
+                    scrollToBottom();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
+<!-- <link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+<!DOCTYPE html>
 <html>
 	<head>
 		<title>Chatbot</title>
@@ -22,7 +250,6 @@
 							<div class="d-flex bd-highlight">
 								<div class="img_cont">
 									<img src="https://cdn-icons-png.flaticon.com/512/387/387569.png" class="rounded-circle user_img">
-									<!-- <img src="https://www.prdistribution.com/spirit/uploads/pressreleases/2019/newsreleases/d83341deb75c4c4f6b113f27b1e42cd8-chatbot-florence-already-helps-thousands-of-patients-to-remember-their-medication.png" class="rounded-circle user_img"> -->
 									<span class="online_icon"></span>
 								</div>
 								<div class="user_info">
@@ -78,4 +305,4 @@
 		</script>
         
     </body>
-</html>
+</html> -->
